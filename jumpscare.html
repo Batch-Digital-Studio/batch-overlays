@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BaTcH - Jump Scare</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* OBS browser source: 1920 x 1080, "Control audio via OBS". Roadie drives it by changing its URL:
+     ...jumpscare.html            -> idle (nothing)
+     ...jumpscare.html?go=1       -> the scare (silent before, no warning)
+     ...jumpscare.html?shot=URL&by=NAME -> shows the cam screenshot for 10s and saves it to the Hall of Fame
+     Test locally: ?go=1  or  ?shot=<image url>&by=Test */
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:1920px; height:1080px; overflow:hidden; background:transparent; }
+  #scare { position:absolute; inset:0; display:none; background:#000; }
+  #scare.on { display:block; animation:shake .06s linear infinite; }
+  @keyframes shake { 25%{transform:translate(-18px,10px)} 50%{transform:translate(14px,-12px)} 75%{transform:translate(-10px,-8px)} }
+  canvas { position:absolute; inset:0; width:1920px; height:1080px; opacity:.45; mix-blend-mode:screen; }
+  #face { position:absolute; left:50%; top:50%; width:1500px; height:1500px; margin:-750px 0 0 -750px; transform:scale(.4); }
+  #scare.on #face { animation:lunge .55s cubic-bezier(.1,.9,.2,1) forwards; }
+  @keyframes lunge { 0%{transform:scale(.35)} 100%{transform:scale(1.25)} }
+  #shot { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-3deg) scale(0); background:#f8f5ee; padding:28px 28px 100px; box-shadow:0 30px 90px rgba(0,0,0,.7); display:none; }
+  #shot.on { display:block; animation:snap 10s forwards; }
+  @keyframes snap { 0%{transform:translate(-50%,-50%) rotate(-12deg) scale(2.2); opacity:0; filter:brightness(4)} 6%{transform:translate(-50%,-50%) rotate(-3deg) scale(1); opacity:1; filter:brightness(1)} 92%{transform:translate(-50%,-50%) rotate(-3deg) scale(1); opacity:1} 100%{transform:translate(-50%,-50%) rotate(8deg) scale(.6); opacity:0} }
+  #shot img { display:block; width:820px; height:auto; min-height:300px; background:#222; }
+  #shot .cap { position:absolute; left:0; right:0; bottom:22px; text-align:center; font:58px 'Anton',sans-serif; color:#111; letter-spacing:2px; }
+  #shot .by { position:absolute; left:0; right:0; bottom:-4px; text-align:center; font:700 24px 'Rajdhani',sans-serif; color:#555; letter-spacing:3px; }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+  #flash.on { animation:fl .5s ease-out; }
+  @keyframes fl { 0%{opacity:1} 100%{opacity:0} }
+</style>
+</head>
+<body>
+<div id="scare">
+  <canvas id="noise" width="480" height="270"></canvas>
+  <svg id="face" viewBox="0 0 400 400">
+    <defs>
+      <radialGradient id="skin" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#cfc8b8"/><stop offset=".45" stop-color="#6e675a"/><stop offset=".85" stop-color="#1b1714"/><stop offset="1" stop-color="#000"/></radialGradient>
+      <radialGradient id="sock" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#000"/><stop offset=".8" stop-color="#050302"/><stop offset="1" stop-color="#2a1f17"/></radialGradient>
+      <radialGradient id="pup" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff6d0"/><stop offset=".35" stop-color="#ff3010"/><stop offset="1" stop-color="rgba(255,0,0,0)"/></radialGradient>
+      <radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset=".55" stop-color="rgba(0,0,0,0)"/><stop offset="1" stop-color="rgba(90,0,0,.9)"/></radialGradient>
+      <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="6"/></filter>
+    </defs>
+    <g filter="url(#rough)">
+      <path d="M200 6 C110 6 62 80 66 170 C70 250 92 300 112 340 C132 380 160 398 200 398 C240 398 268 380 288 340 C308 300 330 250 334 170 C338 80 290 6 200 6Z" fill="url(#skin)"/>
+      <path d="M128 120 C96 128 92 190 112 222 C132 248 170 240 178 206 C186 168 166 112 128 120Z" fill="url(#sock)"/>
+      <path d="M272 120 C304 128 308 190 288 222 C268 248 230 240 222 206 C214 168 234 112 272 120Z" fill="url(#sock)"/>
+      <circle cx="146" cy="182" r="13" fill="url(#pup)"/><circle cx="254" cy="182" r="13" fill="url(#pup)"/>
+      <path d="M192 236 L200 214 L208 236 L200 258Z" fill="#080605"/>
+      <path d="M140 272 C150 262 250 262 260 272 C270 330 248 392 200 394 C152 392 130 330 140 272Z" fill="#000"/>
+      <path d="M150 276 l8 40 l6 -40 l8 46 l6 -46 l8 50 l6 -50 l8 50 l6 -50 l8 46 l6 -46 l8 40" stroke="#d8d0b8" stroke-width="5" fill="none"/>
+      <path d="M158 384 l7 -30 l7 30 l7 -36 l7 36 l7 -38 l7 38 l7 -36 l7 36 l7 -30 l7 30" stroke="#a9a08a" stroke-width="4" fill="none"/>
+      <path d="M150 40 l20 40 l-8 30 M250 30 l-14 50 l12 24 M95 230 l30 30" stroke="#120d09" stroke-width="3" fill="none"/>
+      <path d="M118 222 q-4 40 2 70 M282 222 q6 36 0 64" stroke="#5a0000" stroke-width="5" fill="none" opacity=".8"/>
+    </g>
+    <rect x="-200" y="-200" width="800" height="800" fill="url(#vig)"/>
+  </svg>
+</div>
+<div id="flash"></div>
+<div id="shot"><img id="shotImg" alt=""><div class="cap">CAUGHT IN 4K 📸</div><div class="by" id="by"></div></div>
+<script>
+  const q = new URLSearchParams(location.search);
+  const KEY = 'batch.scares';
+  function scream() {
+    try {
+      const a = new (window.AudioContext || window.webkitAudioContext)(), t = a.currentTime;
+      const master = a.createGain(); master.gain.value = .85; master.connect(a.destination);
+      const n = a.sampleRate * 1.6, buf = a.createBuffer(1, n, a.sampleRate), d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      const s = a.createBufferSource(), bp = a.createBiquadFilter(); s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = 2400; bp.Q.value = .7;
+      s.connect(bp); bp.connect(master); s.start(t);
+      [[620, 2400], [880, 3100], [1240, 2900]].forEach(([f0, f1], i) => {
+        const o = a.createOscillator(), g = a.createGain(), l = a.createOscillator(), lg = a.createGain();
+        o.type = 'sawtooth'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + .25);
+        l.frequency.value = 38 + i * 7; lg.gain.value = 140; l.connect(lg); lg.connect(o.frequency);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.28, t + .03); g.gain.setValueAtTime(.28, t + 1.1); g.gain.exponentialRampToValueAtTime(.0001, t + 1.5);
+        o.connect(g); g.connect(master); o.start(t); l.start(t); o.stop(t + 1.6); l.stop(t + 1.6);
+      });
+      const k = a.createOscillator(), kg = a.createGain(); k.type = 'sine'; k.frequency.setValueAtTime(90, t); k.frequency.exponentialRampToValueAtTime(30, t + .4);
+      kg.gain.setValueAtTime(.9, t); kg.gain.exponentialRampToValueAtTime(.0001, t + .5); k.connect(kg); kg.connect(master); k.start(t); k.stop(t + .55);
+    } catch (e) {}
+  }
+  function noise() {
+    const c = document.getElementById('noise'), x = c.getContext('2d'), img = x.createImageData(480, 270);
+    const iv = setInterval(() => { for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; } x.putImageData(img, 0, 0); }, 40);
+    setTimeout(() => clearInterval(iv), 1800);
+  }
+  if (q.has('go')) {
+    setTimeout(() => {
+      const el = document.getElementById('scare'); el.classList.add('on'); scream(); noise();
+      setTimeout(() => el.classList.remove('on'), 1700);
+    }, 150);
+  }
+  if (q.get('shot')) {
+    const url = q.get('shot'), by = q.get('by') || '';
+    document.getElementById('shotImg').src = url;
+    document.getElementById('by').textContent = by ? 'JUMP SCARE COURTESY OF ' + by.toUpperCase() : '';
+    document.getElementById('shot').classList.add('on');
+    document.getElementById('flash').classList.add('on');
+    try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain(); o.type = 'square'; o.frequency.value = 2200; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.0001, a.currentTime + .12); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .15); } catch (e) {}
+    try {   // save to the Hall of Fame (newest first, keep 60)
+      const list = JSON.parse(localStorage.getItem(KEY) || '[]');
+      if (!list.some(s => s.url === url)) { list.unshift({ url, by, t: Date.now() }); localStorage.setItem(KEY, JSON.stringify(list.slice(0, 60))); }
+    } catch (e) {}
+  }
+</script>
+</body>
+</html>

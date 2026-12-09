@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BaTcH - Jump Scare Hall of Fame</title>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>
+  /* OBS browser source: 560 x 420, transparent. For BRB / BRB Trivia: cycles saved jump scare reactions.
+     Reads the list saved by jumpscare.html. Hidden until there is at least one. Test: ?test */
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:560px; height:420px; overflow:hidden; background:transparent; }
+  .wrap { position:absolute; inset:0; opacity:0; transition:opacity .6s; }
+  .wrap.on { opacity:1; }
+  .title { position:absolute; left:0; right:0; top:0; text-align:center; font:34px 'Anton',sans-serif; letter-spacing:3px; color:#ff7a1a; -webkit-text-stroke:1.5px #000; paint-order:stroke fill; text-shadow:0 0 14px rgba(255,122,26,.6); }
+  .pol { position:absolute; left:50%; top:52px; width:440px; background:#f8f5ee; padding:16px 16px 58px; box-shadow:0 18px 50px rgba(0,0,0,.6);
+    transform:translateX(-50%) rotate(var(--r,-2deg)); transition:transform .6s, opacity .6s; }
+  .pol.swap { opacity:0; transform:translateX(-50%) rotate(8deg) scale(.9); }
+  .pol img { display:block; width:408px; height:230px; object-fit:cover; background:#222; }
+  .cap { position:absolute; left:0; right:0; bottom:12px; text-align:center; font:700 22px 'Rajdhani',sans-serif; color:#333; letter-spacing:2px; }
+  .n { position:absolute; right:10px; top:58px; font:20px 'Anton',sans-serif; color:#fff; -webkit-text-stroke:1px #000; paint-order:stroke fill; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="title">😱 JUMP SCARE HALL OF FAME</div>
+  <div class="pol" id="pol"><img id="img" alt=""><div class="cap" id="cap"></div></div>
+  <div class="n" id="n"></div>
+</div>
+<script>
+  const KEY = 'batch.scares', HOLD = 8000;
+  let i = 0;
+  if (location.search.includes('test')) localStorage.setItem(KEY, JSON.stringify([
+    { url: 'https://picsum.photos/seed/a/800/450', by: 'TestViewer', t: Date.now() - 864e5 },
+    { url: 'https://picsum.photos/seed/b/800/450', by: 'SpookyDude', t: Date.now() - 2 * 864e5 }]));
+  function list() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } }
+  function next() {
+    const L = list(), wrap = document.getElementById('wrap'), pol = document.getElementById('pol');
+    if (!L.length) { wrap.classList.remove('on'); return; }
+    wrap.classList.add('on');
+    pol.classList.add('swap');
+    setTimeout(() => {
+      const s = L[i % L.length]; i++;
+      document.getElementById('img').src = s.url;
+      document.getElementById('cap').textContent = s.by ? 'scared by ' + s.by + ' · ' + new Date(s.t).toLocaleDateString() : new Date(s.t).toLocaleDateString();
+      document.getElementById('n').textContent = ((i - 1) % L.length + 1) + ' / ' + L.length;
+      pol.style.setProperty('--r', (Math.random() * 6 - 3).toFixed(1) + 'deg');
+      pol.classList.remove('swap');
+    }, 600);
+  }
+  next(); setInterval(next, HOLD);
+</script>
+</body>
+</html>
