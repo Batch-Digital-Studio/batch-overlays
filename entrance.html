@@ -21,7 +21,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transpa
 #av.slam{animation:slam .7s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes slam{0%{opacity:0;transform:scale(3)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
 #av.shake{animation:shake .5s linear}
-@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-14px,8px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(8px,10px)}}
+@keyframes shake{0%,100%{transform:translate(0,0) scale(1)}20%{transform:translate(-14px,8px) scale(1.04)}40%{transform:translate(12px,-10px) scale(1)}60%{transform:translate(-8px,-6px) scale(1.03)}80%{transform:translate(8px,10px) scale(1)}}
 #ring{position:absolute;left:50%;top:50%;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;border:4px solid var(--a);opacity:0}
 #ring.go{animation:ring 1s ease-out}
 @keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
@@ -145,7 +145,7 @@ async function play(){
   for (const o of [.55,.2,0]) { await wait(1100); av.style.transition='opacity .4s'; av.style.opacity=o; }
   await wait(200);  off('hand','wave'); off('hand','up'); on('hand','down'); on('big','off');
   await wait(400);  av.style.opacity=1; off('flash','go'); void $('flash').offsetWidth; on('flash','go');
-  off('av','slam'); void av.offsetWidth; on('av','shake'); on('big2','on');   // ~8.9s  …but chat can
+  av.style.transform='scale(1)'; off('av','slam'); void av.offsetWidth; on('av','shake'); on('big2','on');   // ~8.9s  …but chat can
   await wait(2300); off('big2','on');
   on('black','flick');                               // ~11.2s lights out
   await wait(1700);
