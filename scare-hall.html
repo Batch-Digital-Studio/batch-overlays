@@ -6,7 +6,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
 <style>
   /* OBS browser source: 560 x 420, transparent. For BRB / BRB Trivia: cycles saved jump scare reactions.
-     Reads the list saved by jumpscare.html. Hidden until there is at least one. Test: ?test */
+     Reads the list saved by jumpscare.html. Hidden until there is at least one. Test: ?test
+     REMOVE PHOTOS (broadcaster or mods, in Twitch chat):
+       !scaredel        removes the photo showing right now
+       !scaredel 3      removes photo #3 (the number in the corner)
+       !scareclear      removes every photo
+     Or right-click the source in OBS > Interact and click the red X on the photo. */
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:560px; height:420px; overflow:hidden; background:transparent; }
   .wrap { position:absolute; inset:0; opacity:0; transition:opacity .6s; }
@@ -17,18 +22,25 @@
   .pol.swap { opacity:0; transform:translateX(-50%) rotate(8deg) scale(.9); }
   .pol img { display:block; width:408px; height:230px; object-fit:cover; background:#222; }
   .cap { position:absolute; left:0; right:0; bottom:12px; text-align:center; font:700 22px 'Rajdhani',sans-serif; color:#333; letter-spacing:2px; }
+  .x { position:absolute; right:2px; top:2px; width:30px; height:30px; border:0; border-radius:50%; background:#c00; color:#fff; font:700 18px sans-serif; cursor:pointer; opacity:0; transition:opacity .2s; }
+  .pol:hover .x { opacity:1; }
+  .toast { position:absolute; left:50%; bottom:6px; transform:translateX(-50%); background:rgba(0,0,0,.8); color:#fff; font:700 18px 'Rajdhani',sans-serif; padding:4px 12px; border-radius:6px; opacity:0; transition:opacity .3s; }
+  .toast.on { opacity:1; }
   .n { position:absolute; right:10px; top:58px; font:20px 'Anton',sans-serif; color:#fff; -webkit-text-stroke:1px #000; paint-order:stroke fill; }
 </style>
 </head>
 <body>
 <div class="wrap" id="wrap">
   <div class="title">😱 JUMP SCARE HALL OF FAME</div>
-  <div class="pol" id="pol"><img id="img" alt=""><div class="cap" id="cap"></div></div>
+  <div class="pol" id="pol"><img id="img" alt=""><div class="cap" id="cap"></div><button class="x" id="x" title="Remove this photo">✕</button></div>
   <div class="n" id="n"></div>
 </div>
+<div class="toast" id="toast"></div>
+<script src="chat.js"></script>
 <script>
   const KEY = 'batch.scares', HOLD = 8000;
-  let i = 0;
+  const CHANNEL = 'xx_batch_xx';
+  let i = 0, cur = -1, timer;
   if (location.search.includes('test')) localStorage.setItem(KEY, JSON.stringify([
     { url: 'https://picsum.photos/seed/a/800/450', by: 'TestViewer', t: Date.now() - 864e5 },
     { url: 'https://picsum.photos/seed/b/800/450', by: 'SpookyDude', t: Date.now() - 2 * 864e5 }]));
@@ -39,7 +51,7 @@
     wrap.classList.add('on');
     pol.classList.add('swap');
     setTimeout(() => {
-      const s = L[i % L.length]; i++;
+      cur = i % L.length; const s = L[cur]; i++;
       document.getElementById('img').src = s.url;
       document.getElementById('cap').textContent = s.by ? 'scared by ' + s.by + ' · ' + new Date(s.t).toLocaleDateString() : new Date(s.t).toLocaleDateString();
       document.getElementById('n').textContent = ((i - 1) % L.length + 1) + ' / ' + L.length;
@@ -47,7 +59,22 @@
       pol.classList.remove('swap');
     }, 600);
   }
-  next(); setInterval(next, HOLD);
+  function save(L) { localStorage.setItem(KEY, JSON.stringify(L)); }
+  function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2500); }
+  function restart() { clearInterval(timer); i = Math.max(0, cur); next(); timer = setInterval(next, HOLD); }
+  function removeAt(idx) {
+    const L = list(); if (idx < 0 || idx >= L.length) return false;
+    L.splice(idx, 1); save(L); toast('🗑 Photo removed · ' + L.length + ' left'); if (cur >= L.length) cur = 0; restart(); return true;
+  }
+  document.getElementById('x').addEventListener('click', () => removeAt(cur));
+  if (window.BatchChat) BatchChat.connect(CHANNEL, m => {
+    if (!m.isMod && !m.isBroadcaster) return;
+    const t = m.text.trim().toLowerCase();
+    if (t === '!scareclear') { save([]); cur = -1; i = 0; toast('🗑 Hall of Fame cleared'); restart(); return; }
+    const d = t.match(/^!scaredel(?:\s+(\d+))?$/);
+    if (d) removeAt(d[1] ? +d[1] - 1 : cur);
+  });
+  next(); timer = setInterval(next, HOLD);
 </script>
 </body>
 </html>
