@@ -31,6 +31,13 @@
   .clips .cap{margin-top:10px;text-align:center;font-family:Anton;letter-spacing:.12em;font-size:24px;color:#FFD27A;text-shadow:0 2px 6px #000}
   .clips .cap span{color:#FF9A3D}
   @keyframes fade{to{opacity:1}}
+.el{position:absolute;top:610px;width:400px;padding:26px 24px 20px;box-sizing:border-box;border-radius:18px;text-align:center;
+    background:linear-gradient(180deg,rgba(18,10,7,.92),rgba(8,5,4,.92));border:2px solid #FF7A1A;box-shadow:0 0 26px rgba(255,90,10,.45);
+    opacity:0;animation:fade .8s ease 1.4s forwards}
+  .el.left{left:110px}.el.right{right:110px}
+  .el img{width:100%;height:auto;display:block}
+  .el .t{margin-top:14px;font-family:Anton;letter-spacing:.1em;font-size:22px;color:#F3E6DA}
+  .el .t b{color:#FFD27A;font-weight:normal}
   .ember{position:absolute;width:5px;height:5px;border-radius:50%;background:#FFB347;box-shadow:0 0 10px #FF6A00;opacity:0;animation:rise 3.2s linear infinite}
   @keyframes in{to{opacity:1;transform:translateY(0) scale(1)}}
   @keyframes out{to{opacity:0;transform:translateY(-160px) scale(.96)}}
@@ -51,6 +58,10 @@
   <div class="sub">…and every contributor who helped build it 🧡</div>
   <div class="url">TWITCH.TV/T4C0 &nbsp;·&nbsp; ROADIE.GG</div>
 </div></div>
+<div class="el left"><img src="https://extra-life.org/wp-content/uploads/sites/3/2026/07/CMN-Extra-Life-Logo-RGB-scaled.webp" alt="Extra Life">
+  <div class="t">T4C0 PLAYS GAMES TO HEAL KIDS</div></div>
+<div class="el right"><img src="https://extra-life.org/wp-content/uploads/sites/3/2026/10/CMN-Extra-Life-Logo-RGB-white-300x120-1.png" alt="Extra Life">
+  <div class="t">DONATE: <b>T4C0.IO/EXTRALIFE</b></div></div>
 <div class="clips" id="clips"><div class="frame"><iframe id="clip" allow="autoplay; fullscreen" scrolling="no"></iframe></div>
   <div class="cap">🎬 T4C0 HIGHLIGHTS · <span id="ctitle"></span></div></div>
 <script>
