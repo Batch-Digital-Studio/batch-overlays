@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Thank you t4c0 &amp; Roadie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:Rajdhani,sans-serif}
+  .wrap{position:absolute;left:50%;top:60px;transform:translateX(-50%);width:1240px}
+  .card{position:relative;padding:34px 60px 30px;border-radius:18px;text-align:center;color:#F3E6DA;
+    background:linear-gradient(180deg,rgba(18,10,7,.94),rgba(8,5,4,.94));
+    border:2px solid #FF7A1A;box-shadow:0 0 40px rgba(255,90,10,.55),inset 0 0 60px rgba(255,90,10,.12);
+    opacity:0;transform:translateY(-160px) scale(.96);animation:in .9s cubic-bezier(.2,1.3,.4,1) .2s forwards, out .7s ease-in var(--hold) forwards}
+  .kicker{font-family:Anton;letter-spacing:.32em;font-size:26px;color:#FF7A1A;text-shadow:0 0 12px rgba(255,90,10,.8)}
+  .name{font-family:Anton;font-size:104px;line-height:1.05;margin:6px 0 2px;letter-spacing:.06em;
+    color:#1a0d08;-webkit-text-stroke:2px #FF9A3D;text-shadow:0 0 18px rgba(255,120,20,.9),0 0 44px rgba(255,70,0,.6)}
+  .line{font-size:38px;font-weight:700;letter-spacing:.04em}
+  .line b{color:#FF9A3D}
+  .sub{margin-top:10px;font-size:30px;font-weight:600;color:#e8d5c4}
+  .url{margin-top:14px;font-family:Anton;letter-spacing:.18em;font-size:28px;color:#FFD27A}
+  .rule{height:3px;margin:16px auto 12px;width:70%;background:linear-gradient(90deg,transparent,#FF7A1A,transparent)}
+  .ember{position:absolute;width:5px;height:5px;border-radius:50%;background:#FFB347;box-shadow:0 0 10px #FF6A00;opacity:0;animation:rise 3.2s linear infinite}
+  @keyframes in{to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes out{to{opacity:0;transform:translateY(-160px) scale(.96)}}
+  @keyframes rise{0%{opacity:0;transform:translateY(0)}15%{opacity:1}100%{opacity:0;transform:translateY(-140px)}}
+</style></head>
+<body>
+<div class="wrap"><div class="card" id="card">
+  <div class="kicker">💀 HUGE THANK YOU 💀</div>
+  <div class="name">T4C0</div>
+  <div class="line">Creator of <b>ROADIE</b> — the bot &amp; overlays powering this stream</div>
+  <div class="rule"></div>
+  <div class="sub">…and every contributor who helped build it 🧡</div>
+  <div class="url">TWITCH.TV/T4C0 &nbsp;·&nbsp; ROADIE.GG</div>
+</div></div>
+<script>
+  // ?hold=SECONDS controls how long the banner stays (default 14). Replays each time OBS shows the source.
+  const hold = Math.max(4, parseFloat(new URLSearchParams(location.search).get('hold')) || 14);
+  document.documentElement.style.setProperty('--hold', (hold + 0.2) + 's');
+  const card = document.getElementById('card');
+  for (let i = 0; i < 22; i++) {
+    const e = document.createElement('div'); e.className = 'ember';
+    e.style.left = (Math.random() * 100) + '%'; e.style.bottom = (Math.random() * 30) + 'px';
+    e.style.animationDelay = (Math.random() * 3) + 's';
+    card.appendChild(e);
+  }
+</script>
+</body></html>
