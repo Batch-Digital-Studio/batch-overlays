@@ -11,7 +11,8 @@
        !scaredel        removes the photo showing right now
        !scaredel 3      removes photo #3 (the number in the corner)
        !scareclear      removes every photo
-     Or right-click the source in OBS > Interact and click the red X on the photo. */
+     Or right-click the source in OBS > Interact and click the red X on the photo.
+     POP-UP MODE: ?every=60&show=12 -> pops up one photo for 12 s every 60 s (so it doesn't cover clips/trivia all the time). */
   * { margin:0; padding:0; box-sizing:border-box; }
   html,body { width:560px; height:420px; overflow:hidden; background:transparent; }
   .wrap { position:absolute; inset:0; opacity:0; transition:opacity .6s; }
@@ -61,7 +62,7 @@
   }
   function save(L) { localStorage.setItem(KEY, JSON.stringify(L)); }
   function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2500); }
-  function restart() { clearInterval(timer); i = Math.max(0, cur); next(); timer = setInterval(next, HOLD); }
+  let restart = function () { clearInterval(timer); i = Math.max(0, cur); next(); timer = setInterval(next, HOLD); };
   function removeAt(idx) {
     const L = list(); if (idx < 0 || idx >= L.length) return false;
     L.splice(idx, 1); save(L); toast('🗑 Photo removed · ' + L.length + ' left'); if (cur >= L.length) cur = 0; restart(); return true;
@@ -74,7 +75,13 @@
     const d = t.match(/^!scaredel(?:\s+(\d+))?$/);
     if (d) removeAt(d[1] ? +d[1] - 1 : cur);
   });
-  next(); timer = setInterval(next, HOLD);
+  const EVERY = +(new URLSearchParams(location.search).get('every') || 0), SHOW = +(new URLSearchParams(location.search).get('show') || 12);
+  if (EVERY) {   // pop-up mode: hidden most of the time, shows one photo, then hides again
+    const wrap = document.getElementById('wrap');
+    restart = () => wrap.classList.remove('on');   // a removal hides the pop-up; the next pop-up uses the updated list
+    const pop = () => { if (!list().length) return; next(); setTimeout(() => wrap.classList.remove('on'), SHOW * 1000); };
+    wrap.classList.remove('on'); setTimeout(pop, 5000); setInterval(pop, EVERY * 1000);
+  } else { next(); timer = setInterval(next, HOLD); }
 </script>
 </body>
 </html>

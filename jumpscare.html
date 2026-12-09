@@ -61,6 +61,29 @@
 <script>
   const q = new URLSearchParams(location.search);
   const KEY = 'batch.scares';
+  // Real screams (Pixabay Content License, free for streams, no credit needed). One is picked at random each scare.
+  const SCREAMS = [
+    'https://cdn.pixabay.com/audio/2022/03/14/audio_0a58776dce.mp3',  // Crazy Distorted Screaming Sound
+    'https://cdn.pixabay.com/audio/2022/03/15/audio_2d753db212.mp3',  // Jumpscare_Sound
+    'https://cdn.pixabay.com/audio/2026/02/09/audio_f2ddaeefa9.mp3',  // Scary Scream (DRAGON-STUDIO)
+    'https://cdn.pixabay.com/audio/2024/10/31/audio_663145ceb3.mp3'   // Male Horror Scream 08 (Universfield)
+  ];
+  const SCREAM_GAIN = 2.6;   // how hard the real scream is pushed (into a limiter)
+  async function realScream() {   // resolves to a play() function, or null if it could not load in time
+    try {
+      const url = SCREAMS[Math.floor(Math.random() * SCREAMS.length)];
+      const a = new (window.AudioContext || window.webkitAudioContext)(); if (a.resume) a.resume();
+      const buf = await Promise.race([
+        fetch(url).then(r => r.arrayBuffer()).then(b => a.decodeAudioData(b)),
+        new Promise((_, rej) => setTimeout(() => rej('slow'), 2500))]);
+      return () => {
+        const src = a.createBufferSource(), g = a.createGain(), lim = a.createDynamicsCompressor();
+        lim.threshold.value = -6; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = .001; lim.release.value = .15;
+        g.gain.value = SCREAM_GAIN; src.buffer = buf; src.connect(g); g.connect(lim); lim.connect(a.destination); src.start();
+        return buf.duration;
+      };
+    } catch (e) { return null; }
+  }
   function scream() {   // LOUD: layered shriek + noise burst + sub hit, through a limiter so it is loud but not clipped to mush
     try {
       const a = new (window.AudioContext || window.webkitAudioContext)(); if (a.resume) a.resume();
@@ -83,16 +106,29 @@
       kg.gain.setValueAtTime(1.6, t); kg.gain.exponentialRampToValueAtTime(.0001, t + .7); k.connect(kg); kg.connect(master); k.start(t); k.stop(t + .75);
     } catch (e) {}
   }
+  function screamHit() {
+    try {
+      const a = new (window.AudioContext || window.webkitAudioContext)(), t = a.currentTime + .01;
+      const k = a.createOscillator(), kg = a.createGain(); k.type = 'sine'; k.frequency.setValueAtTime(110, t); k.frequency.exponentialRampToValueAtTime(28, t + .6);
+      kg.gain.setValueAtTime(1.4, t); kg.gain.exponentialRampToValueAtTime(.0001, t + .7); k.connect(kg); kg.connect(a.destination); k.start(t); k.stop(t + .75);
+      const n = a.sampleRate * .5, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) * .5;
+      const s = a.createBufferSource(); s.buffer = b; s.connect(a.destination); s.start(t);
+    } catch (e) {}
+  }
   function noise() {
     const c = document.getElementById('noise'), x = c.getContext('2d'), img = x.createImageData(480, 270);
     const iv = setInterval(() => { for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; } x.putImageData(img, 0, 0); }, 40);
-    setTimeout(() => clearInterval(iv), 2400);
+    setTimeout(() => clearInterval(iv), 4000);
   }
+  if (!location.search) SCREAMS.forEach(u => fetch(u).catch(() => {}));   // idle page warms the cache so the scare is instant
   if (q.has('go')) {
-    setTimeout(() => {
-      const el = document.getElementById('scare'); el.classList.add('on'); scream(); noise();
-      setTimeout(() => el.classList.remove('on'), 2300);
-    }, 150);
+    realScream().then(play => {   // load the scream first so it lands exactly with the face
+      const el = document.getElementById('scare'); el.classList.add('on'); noise();
+      let len = 2.3;
+      if (play) { len = Math.min(Math.max(play(), 2.3), 4); screamHit(); } else scream();
+      setTimeout(() => el.classList.remove('on'), len * 1000);
+    });
   }
   if (q.get('shot')) {
     const url = q.get('shot'), by = q.get('by') || '';
