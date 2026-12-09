@@ -10,6 +10,12 @@
     border:2px solid #FF7A1A;box-shadow:0 0 40px rgba(255,90,10,.55),inset 0 0 60px rgba(255,90,10,.12);
     opacity:0;transform:translateY(-160px) scale(.96);animation:in .9s cubic-bezier(.2,1.3,.4,1) .2s forwards}
   .card.autohide{animation:in .9s cubic-bezier(.2,1.3,.4,1) .2s forwards, out .7s ease-in var(--hold) forwards}
+  .top{display:flex;align-items:center;justify-content:center;gap:40px}
+  .top .mid{flex:0 1 auto;min-width:0}
+  .logo{flex:0 0 150px;width:150px;height:150px;border-radius:22px;padding:10px;box-sizing:border-box;
+    background:rgba(255,122,26,.08);border:2px solid #FF7A1A;box-shadow:0 0 18px rgba(255,90,10,.55);
+    display:flex;align-items:center;justify-content:center}
+  .logo img{width:100%;height:100%;object-fit:contain;border-radius:14px;display:block}
   .kicker{font-family:Anton;letter-spacing:.32em;font-size:26px;color:#FF7A1A;text-shadow:0 0 12px rgba(255,90,10,.8)}
   .name{font-family:Anton;font-size:104px;line-height:1.05;margin:6px 0 2px;letter-spacing:.06em;
     color:#1a0d08;-webkit-text-stroke:2px #FF9A3D;text-shadow:0 0 18px rgba(255,120,20,.9),0 0 44px rgba(255,70,0,.6)}
@@ -25,8 +31,14 @@
 </style></head>
 <body>
 <div class="wrap"><div class="card" id="card">
-  <div class="kicker">💀 HUGE THANK YOU 💀</div>
-  <div class="name">T4C0</div>
+  <div class="top">
+    <div class="logo"><img src="https://static-cdn.jtvnw.net/jtv_user_pictures/43b1be2f-a1a1-4a45-9030-cbbbee4280bc-profile_image-300x300.png" alt="t4c0"></div>
+    <div class="mid">
+      <div class="kicker">💀 HUGE THANK YOU 💀</div>
+      <div class="name">T4C0</div>
+    </div>
+    <div class="logo"><img src="https://www.roadie.gg/apple-touch-icon.png" alt="Roadie"></div>
+  </div>
   <div class="line">Creator of <b>ROADIE</b> — the bot &amp; overlays powering this stream</div>
   <div class="rule"></div>
   <div class="sub">…and every contributor who helped build it 🧡</div>
