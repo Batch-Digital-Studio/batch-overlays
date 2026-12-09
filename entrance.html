@@ -1,0 +1,162 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>BaTcH Custom Entrance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Pirata+One&family=Rajdhani:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--a:#A64DFF;--b:#39FF7A;--dark:#07040c}
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:transparent;font-family:Rajdhani,sans-serif}
+#stage{position:absolute;inset:0;opacity:0;transition:opacity .5s}
+#stage.on{opacity:1}
+.dim{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(20,6,32,.82),rgba(3,1,6,.96) 70%)}
+.beam{position:absolute;top:-200px;width:340px;height:1500px;transform-origin:50% 0;filter:blur(18px);opacity:.55;mix-blend-mode:screen}
+.beam.l{left:300px;background:linear-gradient(180deg,var(--a),transparent 85%);animation:swingL 3s ease-in-out infinite alternate}
+.beam.r{right:300px;background:linear-gradient(180deg,var(--b),transparent 85%);animation:swingR 3.4s ease-in-out infinite alternate}
+@keyframes swingL{from{transform:rotate(-28deg)}to{transform:rotate(18deg)}}
+@keyframes swingR{from{transform:rotate(28deg)}to{transform:rotate(-18deg)}}
+#fog{position:absolute;left:0;right:0;bottom:0;height:420px;background:linear-gradient(0deg,rgba(57,255,122,.18),transparent);filter:blur(10px)}
+.center{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%)}
+#av{width:440px;height:440px;border-radius:50%;overflow:hidden;border:6px solid var(--b);
+  box-shadow:0 0 50px var(--b),0 0 120px var(--a),inset 0 0 40px #000;opacity:0;transform:scale(3);background:#000}
+#av img{width:100%;height:100%;object-fit:cover;display:block}
+#av.slam{animation:slam .7s cubic-bezier(.2,1.5,.4,1) forwards}
+@keyframes slam{0%{opacity:0;transform:scale(3)}60%{opacity:1;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+#av.shake{animation:shake .5s linear}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-14px,8px)}40%{transform:translate(12px,-10px)}60%{transform:translate(-8px,-6px)}80%{transform:translate(8px,10px)}}
+#ring{position:absolute;left:50%;top:50%;width:440px;height:440px;margin:-220px 0 0 -220px;border-radius:50%;border:4px solid var(--a);opacity:0}
+#ring.go{animation:ring 1s ease-out}
+@keyframes ring{from{opacity:1;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
+#plate{position:absolute;left:50%;top:calc(44% + 270px);transform:translateX(-50%) scaleX(0);white-space:nowrap;
+  font-family:'Pirata One',serif;font-size:112px;line-height:1;color:#efe6ff;letter-spacing:.02em;
+  text-shadow:0 0 14px var(--a),0 0 40px var(--a),0 4px 0 #000;transition:transform .5s cubic-bezier(.2,1.4,.4,1)}
+#plate.on{transform:translateX(-50%) scaleX(1)}
+#plate small{display:block;text-align:center;font-family:Anton;font-size:30px;letter-spacing:.4em;color:var(--b);text-shadow:0 0 12px var(--b)}
+/* the hand */
+#hand{position:absolute;left:50%;top:44%;width:560px;height:700px;margin:-250px 0 0 -280px;opacity:0;transform:translateY(700px)}
+#hand.up{opacity:1;transform:translateY(0);transition:transform .5s cubic-bezier(.2,1.2,.4,1),opacity .2s}
+#hand.wave{animation:wave 1.1s ease-in-out 3}
+#hand.down{transform:translateY(800px);transition:transform .45s ease-in}
+@keyframes wave{0%{transform:translateX(0) rotate(0)}25%{transform:translateX(-170px) rotate(-12deg)}75%{transform:translateX(170px) rotate(12deg)}100%{transform:translateX(0) rotate(0)}}
+#big{position:absolute;left:0;right:0;text-align:center;top:70px;font-family:Anton;font-size:150px;letter-spacing:.06em;line-height:1;
+  color:#fff;-webkit-text-stroke:3px var(--a);text-shadow:0 0 30px var(--a),0 8px 0 #000;opacity:0;transform:scale(1.6)}
+#big.on{animation:stamp .35s cubic-bezier(.2,1.5,.4,1) forwards}
+#big.off{opacity:0 !important;transition:opacity .3s;animation:none}
+@keyframes stamp{to{opacity:1;transform:scale(1)}}
+#big2{position:absolute;left:0;right:0;text-align:center;bottom:90px;font-family:Anton;font-size:72px;letter-spacing:.12em;color:var(--b);
+  text-shadow:0 0 18px var(--b),0 5px 0 #000;opacity:0;transform:translateY(40px);transition:all .4s cubic-bezier(.2,1.4,.4,1)}
+#big2.on{opacity:1;transform:none}
+#black{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#black.flick{animation:flick 1.6s steps(1) forwards}
+@keyframes flick{0%{opacity:1}12%{opacity:0}20%{opacity:1}30%{opacity:0}38%{opacity:1}100%{opacity:1}}
+#black.off{opacity:0;transition:opacity .15s;animation:none}
+#flash{position:absolute;inset:0;background:radial-gradient(circle,#fff,var(--b) 40%,transparent 75%);opacity:0;mix-blend-mode:screen}
+#flash.go{animation:flash .6s ease-out}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+#bolts{position:absolute;inset:0}
+#bolts path{fill:none;stroke:var(--b);stroke-width:6;filter:drop-shadow(0 0 12px var(--b)) drop-shadow(0 0 30px var(--a));opacity:0}
+#bolts.go path{animation:bolt .5s steps(2) 3}
+@keyframes bolt{0%{opacity:1}100%{opacity:0}}
+#final{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;opacity:0}
+#final.on{opacity:1;transition:opacity .2s}
+#final .n{font-family:'Pirata One',serif;font-size:200px;line-height:1;color:#fff;text-shadow:0 0 24px var(--b),0 0 70px var(--a),0 8px 0 #000;
+  animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{from{text-shadow:0 0 24px var(--b),0 0 70px var(--a),0 8px 0 #000}to{text-shadow:0 0 40px var(--b),0 0 120px var(--a),0 8px 0 #000}}
+#final .k{font-family:Anton;font-size:46px;letter-spacing:.42em;color:#d9c8ff;margin-top:18px;text-shadow:0 0 14px var(--a)}
+#final .k b{color:var(--b);font-weight:normal}
+#stage.out{opacity:0;transition:opacity .8s}
+#tap{position:absolute;left:20px;bottom:20px;color:#fff;font:700 22px Rajdhani;opacity:.6}
+</style></head><body>
+<div id="stage">
+  <div class="dim"></div>
+  <div class="beam l"></div><div class="beam r"></div>
+  <div id="fog"></div>
+  <div class="center"><div id="ring"></div><div id="av"><img id="avimg" alt=""></div></div>
+  <div id="plate"><span id="pname"></span><small>HAS ARRIVED</small></div>
+  <svg id="hand" viewBox="0 0 560 700" aria-hidden="true">
+    <defs>
+      <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1640"/><stop offset="1" stop-color="#120a1c"/></linearGradient>
+      <linearGradient id="edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#39FF7A"/><stop offset="1" stop-color="#A64DFF"/></linearGradient>
+    </defs>
+    <!-- an armoured gauntlet, palm out -->
+    <g fill="url(#skin)" stroke="url(#edge)" stroke-width="7" stroke-linejoin="round">
+      <rect x="118" y="40"  width="70" height="250" rx="35"/>
+      <rect x="200" y="0"   width="74" height="280" rx="37"/>
+      <rect x="286" y="14"  width="72" height="268" rx="36"/>
+      <rect x="370" y="70"  width="66" height="230" rx="33"/>
+      <path d="M110 250 Q100 470 210 560 L210 700 L400 700 L400 560 Q470 470 450 270 Z"/>
+      <path d="M118 360 Q40 300 18 210 Q10 170 48 168 Q86 168 104 230 L150 330 Z"/>
+    </g>
+    <g stroke="#39FF7A" stroke-width="3" opacity=".7" fill="none">
+      <path d="M150 90 h20 M232 60 h22 M318 70 h22 M398 120 h20"/>
+      <path d="M190 420 q90 40 190 0"/><path d="M220 470 q70 26 140 0"/>
+    </g>
+    <circle cx="282" cy="430" r="26" fill="#A64DFF" stroke="#39FF7A" stroke-width="4"/>
+    <rect x="200" y="600" width="210" height="100" fill="#0c0714" stroke="#A64DFF" stroke-width="6"/>
+  </svg>
+  <div id="big">YOU CAN'T SEE ME</div>
+  <div id="big2">…BUT CHAT CAN 👀</div>
+  <svg id="bolts" viewBox="0 0 1920 1080">
+    <path d="M260 0 L330 220 L280 230 L360 470"/>
+    <path d="M1660 0 L1590 260 L1640 270 L1560 520"/>
+    <path d="M960 0 L920 120 L980 130 L930 260"/>
+  </svg>
+  <div id="final"><div class="n" id="fname"></div><div class="k">HAS ENTERED <b>THE REAPER'S ROOM</b></div></div>
+  <div id="black"></div>
+  <div id="flash"></div>
+</div>
+<audio id="song" preload="auto"></audio>
+<script>
+// One entry per viewer who bought an entrance. Add more the same way.
+const ENTRANCES = {
+  avgjohnson52: {
+    name: 'avgjohnson52',
+    avatar: 'https://static-cdn.jtvnw.net/jtv_user_pictures/0a46b0cf-fa8d-44c1-a7a7-6d43862f466e-profile_image-300x300.png',
+    audio: 'entrances/avgjohnson52.mp3',   // a ~20s clip; drop the file in, or point this at a file in OBS's folder
+    start: 0,                              // seconds into the audio file to start from
+    colors: ['#A64DFF', '#39FF7A']
+  }
+};
+const q = new URLSearchParams(location.search);
+const who = (q.get('u') || 'avgjohnson52').toLowerCase();
+const E = ENTRANCES[who];
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const on = (id, c) => $(id).classList.add(c), off = (id, c) => $(id).classList.remove(c);
+
+async function play(){
+  if(!E) return;
+  document.documentElement.style.setProperty('--a', E.colors[0]);
+  document.documentElement.style.setProperty('--b', E.colors[1]);
+  $('avimg').src = E.avatar; $('pname').textContent = E.name; $('fname').textContent = E.name;
+  const song = $('song');
+  if (q.get('mute') !== '1' && E.audio){
+    song.src = q.get('audio') || E.audio;
+    song.volume = Math.min(1, Number(q.get('vol') || 1));
+    song.addEventListener('loadedmetadata', () => { song.currentTime = Number(q.get('t') || E.start || 0); }, {once:true});
+    song.play().catch(()=>{});
+  }
+  on('stage','on');                                  // 0.0s  lights come up
+  await wait(1200);
+  on('av','slam'); on('ring','go'); on('flash','go'); // 1.2s  avatar slams in
+  await wait(800);  on('plate','on');                // 2.0s  name plate
+  await wait(1800); off('plate','on');               // 3.8s
+  on('hand','up');                                   // 3.8s  the hand rises
+  await wait(500);  on('hand','wave'); on('big','on');
+  const av = $('av');                                // avatar vanishes behind the wave
+  for (const o of [.55,.2,0]) { await wait(1100); av.style.transition='opacity .4s'; av.style.opacity=o; }
+  await wait(200);  off('hand','wave'); off('hand','up'); on('hand','down'); on('big','off');
+  await wait(400);  av.style.opacity=1; off('flash','go'); void $('flash').offsetWidth; on('flash','go');
+  off('av','slam'); void av.offsetWidth; on('av','shake'); on('big2','on');   // ~8.9s  …but chat can
+  await wait(2300); off('big2','on');
+  on('black','flick');                               // ~11.2s lights out
+  await wait(1700);
+  $('av').parentElement.style.display='none'; $('hand').style.display='none';
+  on('final','on'); off('black','flick'); on('black','off');
+  off('flash','go'); void $('flash').offsetWidth; on('flash','go'); on('bolts','go');   // ~12.9s name blows up
+  await wait(5600);
+  on('stage','out');                                 // ~18.5s fade
+  await wait(900);
+  if (!song.paused){ for(let v=song.volume; v>0; v-=.1){ song.volume=Math.max(0,v); await wait(80);} song.pause(); }
+}
+window.addEventListener('load', () => setTimeout(play, 300));
+</script>
+</body></html>
