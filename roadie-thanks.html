@@ -24,6 +24,13 @@
   .sub{margin-top:10px;font-size:30px;font-weight:600;color:#e8d5c4}
   .url{margin-top:14px;font-family:Anton;letter-spacing:.18em;font-size:28px;color:#FFD27A}
   .rule{height:3px;margin:16px auto 12px;width:70%;background:linear-gradient(90deg,transparent,#FF7A1A,transparent)}
+.clips{position:absolute;left:50%;transform:translateX(-50%);top:530px;width:800px;opacity:0;animation:fade .8s ease 1.2s forwards}
+  .clips .frame{position:relative;width:800px;height:450px;border-radius:16px;overflow:hidden;border:2px solid #FF7A1A;
+    box-shadow:0 0 30px rgba(255,90,10,.5);background:#000}
+  .clips iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .clips .cap{margin-top:10px;text-align:center;font-family:Anton;letter-spacing:.12em;font-size:24px;color:#FFD27A;text-shadow:0 2px 6px #000}
+  .clips .cap span{color:#FF9A3D}
+  @keyframes fade{to{opacity:1}}
   .ember{position:absolute;width:5px;height:5px;border-radius:50%;background:#FFB347;box-shadow:0 0 10px #FF6A00;opacity:0;animation:rise 3.2s linear infinite}
   @keyframes in{to{opacity:1;transform:translateY(0) scale(1)}}
   @keyframes out{to{opacity:0;transform:translateY(-160px) scale(.96)}}
@@ -44,6 +51,27 @@
   <div class="sub">…and every contributor who helped build it 🧡</div>
   <div class="url">TWITCH.TV/T4C0 &nbsp;·&nbsp; ROADIE.GG</div>
 </div></div>
+<div class="clips" id="clips"><div class="frame"><iframe id="clip" allow="autoplay; fullscreen" scrolling="no"></iframe></div>
+  <div class="cap">🎬 T4C0 HIGHLIGHTS · <span id="ctitle"></span></div></div>
+<script>
+  // Curated t4c0 clips (top-viewed, family-friendly titles). ?noclips=1 hides the player.
+  const CLIPS = [["UnusualSmellyHedgehogTriHard-ARF0_QPhAtoWETYU", 46, "HIT MY FACE"], ["AmorphousCrazyBulgogiPastaThat-55oQZAZwANE4lVmq", 4, "jfc-hahaha"], ["PrettyLightBobaPupper-boQFaVBOPSS3_1_H", 15, "On Taco's Face"], ["TolerantPreciousYamKappaClaus-J3cPMHQVGnaOpnpE", 33, "tortilla slap!!!!!"], ["RoundSlipperySpiderTooSpicy-9Iut-NV20wC6LMRP", 4, "BEAT IT"], ["WanderingTameKimchiRalpherZ-GDZjjWyGYzkSRnMq", 10, "Sheep farm."], ["CooperativeJazzyMangetoutWholeWheat-BcJttzDSbXPeQuzY", 11, "Everything was fine"], ["ObliqueUnusualTaroAsianGlow-yTpNyCW7-RmRSZTS", 44, "bargaining"], ["LightHandsomeJuiceOSkomodo-VT7kkn9oYPvV-q5u", 32, "no-concentration"], ["UnsightlyCreativeCobraAliens-B_C5Og8iL_xFPbiN", 23, "SLAPPED"], ["DullEncouragingGoldfishKippa-SjhacV2Fv7_T-ycA", 28, "Taco Ross"], ["SwissSpineyFerretSaltBae-JFwtuk6a_plrlLge", 33, "Feed the machine"], ["RamshackleMildPenguinTF2John-GEpuoDHbJ3QmU66F", 32, "Pipe jump!"], ["PuzzledPiercingCookieBloodTrail-b3eZ5TPnAMQkyt8X", 30, "Pie time: A debt owed"], ["AgitatedTrustworthyLapwingPupper-CJFgLBIbdhovqvcF", 19, "We never hooked it up"]];
+  (function(){
+    const qs = new URLSearchParams(location.search);
+    if (qs.get('noclips')) { document.getElementById('clips').remove(); return; }
+    const order = CLIPS.map(c=>c).sort(()=>Math.random()-.5);
+    const frame = document.getElementById('clip'), title = document.getElementById('ctitle');
+    const parent = location.hostname || 'localhost';
+    let i = 0;
+    function play(){
+      const [slug, secs, name] = order[i % order.length]; i++;
+      frame.src = 'https://clips.twitch.tv/embed?clip=' + encodeURIComponent(slug) + '&parent=' + parent + '&autoplay=true&muted=false';
+      title.textContent = name.toUpperCase();
+      setTimeout(play, (secs + 4) * 1000);   // clip length + a few seconds to load
+    }
+    play();
+  })();
+</script>
 <script>
   // Stays on screen until the OBS source is hidden (toggle). Add ?autohide=SECONDS to make it leave on its own.
   const card = document.getElementById('card');
