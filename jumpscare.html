@@ -127,7 +127,11 @@
       setTimeout(() => el.classList.remove('on'), len * 1000);
     });
   }
-  if (q.get('shot')) {
+  // OBS reloads this page with the last URL Roadie set whenever OBS starts or the source refreshes.
+  // A photo that is already in the Hall of Fame has been shown, so a reload stays quiet instead of replaying it.
+  let alreadyShown = false;
+  try { alreadyShown = !!q.get('shot') && JSON.parse(localStorage.getItem(KEY) || '[]').some(s => s.url === q.get('shot')); } catch (e) {}
+  if (q.get('shot') && !alreadyShown) {
     const url = q.get('shot'), by = q.get('by') || '';
     document.getElementById('shotImg').src = url;
     document.getElementById('by').textContent = by ? 'JUMP SCARE COURTESY OF ' + by.toUpperCase() : '';
